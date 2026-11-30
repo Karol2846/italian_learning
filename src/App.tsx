@@ -4,7 +4,9 @@ import type { Lesson } from './content/types'
 import { buildLessonSession, buildReviewSession, dueItems } from './lib/session'
 import { isDue, review, schedule } from './lib/srs'
 import { loadProgress, loadSession, loadSettings, saveProgress, saveSession, saveSettings, type Progress, type SavedSession } from './lib/store'
+import type { Scene } from './lib/tutor'
 import { GrammarCard, Session, type Results } from './Session'
+import { GrammarChat, SceneChat, TutorHome } from './Tutor'
 
 type Screen =
   | { name: 'home' }
@@ -12,6 +14,8 @@ type Screen =
   | { name: 'session' }
   | { name: 'done'; title: string; mistakes: number; total: number; nextPart?: { lesson: Lesson; part: number; parts: number } }
   | { name: 'words'; lesson: Lesson }
+  | { name: 'scene'; scene: Scene }
+  | { name: 'ask' }
 
 const SKILL_LABEL = { read: 'czytanie', listen: 'słuchanie', write: 'pisanie', speak: 'mówienie' }
 const lessonById = (id?: string) => lessons.find((l) => l.id === id)
@@ -43,8 +47,12 @@ export function App() {
   const [saved, setSaved] = useState(loadSession)
   const [settings, setSettings] = useState(loadSettings)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
-  const [tab, setTab] = useState<'course' | 'grammar'>('course')
+  const [tab, setTab] = useState<'course' | 'grammar' | 'tutor'>('course')
   const home = () => setScreen({ name: 'home' })
+  const updateSettings = (next: typeof settings) => {
+    setSettings(next)
+    saveSettings(next)
+  }
 
   const begin = (s: SavedSession) => {
     saveSession(s)
@@ -124,6 +132,9 @@ export function App() {
       </div>
     )
   }
+
+  if (screen.name === 'scene') return <SceneChat scene={screen.scene} progress={progress} settings={settings} onBack={home} />
+  if (screen.name === 'ask') return <GrammarChat progress={progress} settings={settings} onBack={home} />
 
   if (screen.name === 'words') {
     return (
@@ -238,11 +249,7 @@ export function App() {
             <input
               type="checkbox"
               checked={settings.ipa}
-              onChange={(e) => {
-                const next = { ...settings, ipa: e.target.checked }
-                setSettings(next)
-                saveSettings(next)
-              }}
+              onChange={(e) => updateSettings({ ...settings, ipa: e.target.checked })}
             />
             <span>
               Zapis fonetyczny (IPA) przy słówkach
@@ -266,12 +273,35 @@ export function App() {
         </>
       )}
 
+      {tab === 'tutor' && (
+        <TutorHome
+          progress={progress}
+          settings={settings}
+          onSettings={updateSettings}
+          onDialogue={(dialogue) =>
+            begin({
+              title: 'Dialog od Hydrogen',
+              part: 0,
+              parts: 1,
+              queue: [{ kind: 'dialogue', dialogue, section: 'Dialog' }],
+              pos: 0,
+              results: {},
+            })
+          }
+          onScene={(scene) => setScreen({ name: 'scene', scene })}
+          onAsk={() => setScreen({ name: 'ask' })}
+        />
+      )}
+
       <nav className="tabs">
         <button className={tab === 'course' ? 'active' : ''} onClick={() => setTab('course')}>
           Kurs
         </button>
         <button className={tab === 'grammar' ? 'active' : ''} onClick={() => setTab('grammar')}>
           Gramatyka
+        </button>
+        <button className={tab === 'tutor' ? 'active' : ''} onClick={() => setTab('tutor')}>
+          Rozmowa
         </button>
       </nav>
     </div>

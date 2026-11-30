@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from './ai'
 import type { Exercise } from './session'
 import type { Card } from './srs'
 
@@ -50,8 +51,16 @@ export const saveSession = (s: SavedSession | null) => write(SESSION_KEY, s)
 export interface Settings {
   /** Show IPA transcriptions next to Italian words. */
   ipa: boolean
+  /** Google AI Studio key; stays on this phone. Empty = AI features off. */
+  aiKey: string
+  aiModel: string
 }
 
 const SETTINGS_KEY = 'italiano.settings.v1'
-export const loadSettings = (): Settings => ({ ipa: false, ...read<Partial<Settings>>(SETTINGS_KEY) })
+export const loadSettings = (): Settings => ({
+  ipa: false,
+  aiKey: '',
+  aiModel: DEFAULT_MODEL,
+  ...read<Partial<Settings>>(SETTINGS_KEY),
+})
 export const saveSettings = (s: Settings) => write(SETTINGS_KEY, s)

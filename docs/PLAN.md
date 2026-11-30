@@ -14,7 +14,7 @@ Dla dwóch osób (iPhone + Android), start od zera, cel: dogadać się we Włosz
 | Widoczna struktura nauki | Ekran główny = mapa całego kursu (moduły → lekcje) z tym, czego się nauczysz |
 | Najpierw słuchanie i czytanie, potem mówienie i pisanie | Każda lekcja ma listę odblokowanych umiejętności; pisanie od lekcji 3, mówienie od modułu 3; potem wszystko się przeplata |
 | Słówka → potem gramatyka na tych słówkach | Kolejność w lekcji: słówka → rozpoznawanie → gramatyka → układanie zdań z poznanych słów → dialog |
-| „Dziś poznałeś *piłka*, więc dialog z piłką” | Etap 1: dialog każdej lekcji napisany pod jej słówka. Etap 3: Claude generuje dialogi z tego, co dana osoba faktycznie zna i z czym ma kłopot |
+| „Dziś poznałeś *piłka*, więc dialog z piłką” | Etap 1: dialog każdej lekcji napisany pod jej słówka. Etap 3: model AI (Gemini Hydrogen) generuje dialogi z tego, co dana osoba faktycznie zna i z czym ma kłopot |
 
 ## Decyzje techniczne
 
@@ -27,8 +27,13 @@ Dla dwóch osób (iPhone + Android), start od zera, cel: dogadać się we Włosz
   więc konta nie są potrzebne. Eksport/import postępu jako zabezpieczenie.
 - **Wymowa**: syntezator mowy wbudowany w telefon (głos włoski). Jeśli jakość
   na Androidzie będzie słaba → nagrania generowane z góry do repo.
-- **Claude na żywo** (etap 3): mały backend (Cloudflare Worker) trzyma klucz API
-  z Claude Console. Subskrypcji claude.ai nie da się podpiąć do własnej apki.
+- **AI na żywo** (etap 3): Gemini 4 Hydrogen (`gemini-4-hydrogen`) z Google AI
+  Studio, darmowy plan. Bez backendu: klucz API wpisuje się w zakładce „Rozmowa”
+  i zostaje w localStorage na danym telefonie, telefon woła API Google
+  bezpośrednio. Klucza nie ma w repo ani w zbudowanej stronie. Przycisk
+  „Sprawdź połączenie” sprawdza klucz i dobiera dokładną nazwę modelu.
+  Kod: `src/lib/ai.ts` (klient API), `src/lib/tutor.ts` (prompty, schematy JSON,
+  profil ucznia), `src/Tutor.tsx` (ekrany).
 
 ## Budowa lekcji (ok. 10 minut)
 
@@ -71,7 +76,13 @@ Każdy moduł: 4–5 lekcji + lekcja-powtórka z dłuższym dialogiem.
 - [ ] **Etap 2 — treść i mówienie**: moduły 4–12 (2 i 3 gotowe), ćwiczenia mówienia
   (rozpoznawanie mowy), osobne ćwiczenia z gramatyki w zakładce „Gramatyka”,
   eksport/import postępu, statystyki i seria dni.
-- [ ] **Etap 3 — Claude na żywo**: backend z kluczem API; dialogi generowane z
-  poznanych słówek, rozmowa tekstowa/głosowa w scenkach (bar, hotel…),
-  ocena wolnych odpowiedzi z wyjaśnieniem błędu, „zapytaj o gramatykę”.
+- [ ] **Etap 3 — AI na żywo** (Gemini Hydrogen, zakładka „Rozmowa”):
+  - [x] dialogi generowane z poznanych słówek, z naciskiem na te sprawiające
+    kłopot (pudełko 1 w SRS albo do powtórki), z pytaniami na zrozumienie;
+  - [x] tekstowe scenki (bar, restauracja, hotel, droga, sklep, nowa znajomość)
+    z rygorystyczną oceną każdej wolnej odpowiedzi (akcenty też) i
+    wyjaśnieniem błędu po polsku, plus podpowiedź, co odpowiedzieć;
+  - [x] „zapytaj o gramatykę” — pytania po polsku, odpowiedzi z przykładami
+    ze znanych słówek;
+  - [ ] scenki głosowe (rozpoznawanie mowy — razem z ćwiczeniami mówienia z etapu 2).
 - [ ] **Etap 4 — we dwoje**: synchronizacja postępu, wspólne scenki, porównanie serii.
