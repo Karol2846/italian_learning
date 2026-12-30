@@ -23,7 +23,7 @@ export interface SavedSession {
 const KEY = 'italiano.progress.v1'
 const SESSION_KEY = 'italiano.session.v1'
 
-function read<T>(key: string): T | null {
+export function read<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as T) : null
@@ -33,12 +33,15 @@ function read<T>(key: string): T | null {
   }
 }
 
-function write(key: string, value: unknown) {
+/** False when the value could not be saved. */
+export function write(key: string, value: unknown): boolean {
   try {
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
     // Private mode / full storage: state lives for this page load only.
+    return false
   }
 }
 

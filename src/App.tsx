@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { lessons, units } from './content'
 import type { Lesson } from './content/types'
 import { buildLessonSession, buildReviewSession, dueItems } from './lib/session'
+import { logMistake } from './lib/history'
 import { isDue, review, schedule } from './lib/srs'
 import { loadProgress, loadSession, loadSettings, saveProgress, saveSession, saveSettings, type Progress, type SavedSession } from './lib/store'
 import type { Scene } from './lib/tutor'
@@ -81,6 +82,7 @@ export function App() {
       <Session
         saved={saved}
         showIpa={settings.ipa}
+        onMistake={logMistake}
         onStep={(s) => {
           saveSession(s)
           setSaved(s)

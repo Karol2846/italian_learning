@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dialogue, Grammar } from './content/types'
 import { checkAnswer, normalize } from './lib/check'
+import { mistakeOf, type Mistake } from './lib/history'
 import type { Exercise } from './lib/session'
 import type { SavedSession } from './lib/store'
 import { speak } from './lib/tts'
@@ -18,6 +19,7 @@ export function Session(props: {
   saved: SavedSession
   showIpa: boolean
   onStep: (s: SavedSession) => void
+  onMistake: (m: Mistake) => void
   onDone: (r: Results) => void
   onQuit: () => void
 }) {
@@ -27,11 +29,18 @@ export function Session(props: {
   const results = useRef<Results>({ ...props.saved.results })
   const ex = queue[pos]
 
-  const answer = (ok: boolean, detail?: string) => {
+  const answer: AnswerFn = (ok, given, detail) => {
     if ('item' in ex && ex.kind !== 'intro') {
       results.current[ex.item.id] = (results.current[ex.item.id] ?? true) && ok
     }
-    if (!ok) setQueue((q) => [...q, { ...ex, section: 'Poprawki' }])
+    if (!ok) {
+      const extended = [...queue, { ...ex, section: 'Poprawki' }]
+      setQueue(extended)
+      // Saved before "Dalej": quitting now must not hide the mistake from the review cards.
+      props.onStep({ ...props.saved, queue: extended, pos: pos + 1, results: { ...results.current } })
+      const mistake = mistakeOf(ex, given)
+      if (mistake) props.onMistake(mistake)
+    }
     setFeedback({ ok, detail })
   }
 
@@ -133,7 +142,8 @@ function Intro({ ex, showIpa }: { ex: Extract<Exercise, { kind: 'intro' }>; show
   )
 }
 
-type AnswerFn = (ok: boolean, detail?: string) => void
+/** `given` is what the learner picked, typed or built. */
+type AnswerFn = (ok: boolean, given: string, detail?: string) => void
 
 function Choose(props: { ex: Extract<Exercise, { kind: 'choose' }>; showIpa: boolean; locked: boolean; onAnswer: AnswerFn }) {
   const { ex, showIpa, locked, onAnswer } = props
@@ -148,7 +158,7 @@ function Choose(props: { ex: Extract<Exercise, { kind: 'choose' }>; showIpa: boo
     if (locked) return
     setPicked(opt)
     if (mode === 'recall') speak(item.it)
-    onAnswer(opt === right, `${item.it} = ${item.pl}`)
+    onAnswer(opt === right, opt, `${item.it} = ${item.pl}`)
   }
 
   return (
@@ -197,8 +207,8 @@ function Type({ ex, locked, onAnswer }: { ex: Extract<Exercise, { kind: 'type' }
     if (locked || !value.trim()) return
     const verdict = checkAnswer(value, [item.it, ...(item.alt ?? [])])
     speak(item.it)
-    if (verdict === 'correct') onAnswer(true)
-    else onAnswer(false, `${verdict === 'accents' ? 'Uwaga na akcenty. ' : ''}Poprawnie: ${item.it}`)
+    if (verdict === 'correct') onAnswer(true, value)
+    else onAnswer(false, value, `${verdict === 'accents' ? 'Uwaga na akcenty. ' : ''}Poprawnie: ${item.it}`)
   }
 
   return (
@@ -262,7 +272,7 @@ function Build({ ex, locked, onAnswer }: { ex: Extract<Exercise, { kind: 'build'
     const given = chosen.map((i) => ex.tiles[i]).join(' ')
     const ok = normalize(given) === normalize(ex.sentence.it)
     speak(ex.sentence.it)
-    onAnswer(ok, ok ? ex.sentence.it : `Poprawnie: ${ex.sentence.it}`)
+    onAnswer(ok, given, ok ? ex.sentence.it : `Poprawnie: ${ex.sentence.it}`)
   }
 
   return (

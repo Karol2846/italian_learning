@@ -3,7 +3,8 @@ import type { Dialogue, Grammar, Item, Lesson, Sentence } from '../content/types
 import { isDue } from './srs'
 import type { Progress } from './store'
 
-export type ChooseMode = 'read' | 'listen' | 'recall'
+export const CHOOSE_MODES = ['read', 'listen', 'recall'] as const
+export type ChooseMode = (typeof CHOOSE_MODES)[number]
 
 type Body =
   | { kind: 'intro'; item: Item }
