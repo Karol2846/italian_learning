@@ -7,7 +7,7 @@ export interface Card {
 
 /** Days until the next review, by box. */
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90]
-const MAX_BOX = INTERVALS.length - 1
+export const MAX_BOX = INTERVALS.length - 1
 
 export function today(now = new Date()): number {
   return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000)

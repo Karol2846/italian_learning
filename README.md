@@ -11,6 +11,6 @@ npm run build   # wersja produkcyjna do dist/
 
 Push na `main` wdraża apkę na GitHub Pages. Treść lekcji jest w `src/content/`.
 
-Zakładka „Rozmowa” korzysta z modelu Gemini 4 Hydrogen (Google AI Studio). Klucz API
-wpisuje się w samej apce i zostaje tylko na danym telefonie — nic nie trzeba
-konfigurować w repo.
+Klucz API do Google AI Studio (model Gemini Helium, na razie przygotowany pod
+generowane lekcje) wpisuje się w zakładce „Ustawienia” i zostaje tylko na danym
+telefonie. Tam też zapisuje się postęp do pliku i wczytuje z powrotem.

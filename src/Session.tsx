@@ -196,7 +196,7 @@ function Choose(props: { ex: Extract<Exercise, { kind: 'choose' }>; showIpa: boo
   )
 }
 
-export const ACCENTS = ['à', 'è', 'é', 'ì', 'ò', 'ù']
+const ACCENTS = ['à', 'è', 'é', 'ì', 'ò', 'ù']
 
 function Type({ ex, locked, onAnswer }: { ex: Extract<Exercise, { kind: 'type' }>; locked: boolean; onAnswer: AnswerFn }) {
   const [value, setValue] = useState('')

@@ -2,6 +2,9 @@ import { DEFAULT_MODEL } from './ai'
 import type { Exercise } from './session'
 import type { Card } from './srs'
 
+/** Most sittings a lesson can be split into. */
+export const MAX_PARTS = 3
+
 export interface Progress {
   cards: Record<string, Card>
   lessonsDone: string[]
@@ -60,10 +63,9 @@ export interface Settings {
 }
 
 const SETTINGS_KEY = 'italiano.settings.v1'
-export const loadSettings = (): Settings => ({
-  ipa: false,
-  aiKey: '',
-  aiModel: DEFAULT_MODEL,
-  ...read<Partial<Settings>>(SETTINGS_KEY),
-})
+export function loadSettings(): Settings {
+  const s = { ipa: false, aiKey: '', aiModel: DEFAULT_MODEL, ...read<Partial<Settings>>(SETTINGS_KEY) }
+  // Phones set up before the switch to Helium have Hydrogen saved.
+  return s.aiModel.includes('hydrogen') ? { ...s, aiModel: DEFAULT_MODEL } : s
+}
 export const saveSettings = (s: Settings) => write(SETTINGS_KEY, s)

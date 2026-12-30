@@ -4,7 +4,7 @@
  * phone only, never in the repo or the built site.
  */
 
-export const DEFAULT_MODEL = 'gemini-4-hydrogen'
+export const DEFAULT_MODEL = 'gemini-helium'
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 
 export interface AiConfig {
@@ -112,10 +112,10 @@ export async function generateJson<T>(cfg: AiConfig, req: Request & { schema: Sc
 }
 
 /**
- * Checks the key and finds the Hydrogen model's exact id among the models this
+ * Checks the key and finds the Helium model's exact id among the models this
  * key can use. Returns the id to save, or throws with a readable reason.
  */
-export async function findModel(key: string, wanted = 'hydrogen'): Promise<{ model: string; others: string[] }> {
+export async function findModel(key: string, wanted = 'helium'): Promise<{ model: string; others: string[] }> {
   let res: Response
   try {
     res = await fetch(`${BASE}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } })
@@ -128,7 +128,7 @@ export async function findModel(key: string, wanted = 'hydrogen'): Promise<{ mod
     .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes('generateContent'))
     .map((m: { name: string }) => m.name.replace(/^models\//, ''))
   const matches = models.filter((m) => m.includes(wanted))
-  // Prefer the plain id over dated/preview variants: gemini-4-hydrogen before gemini-4-hydrogen-preview-11-2026.
+  // Prefer the plain id over dated/preview variants: gemini-helium before gemini-helium-preview-11-2026.
   matches.sort((a, b) => a.length - b.length)
   if (!matches.length) throw new AiError(`Ten klucz nie ma dostępu do modelu „${wanted}”. Dostępne: ${models.slice(0, 8).join(', ')}…`)
   return { model: matches[0], others: matches.slice(1) }

@@ -201,21 +201,17 @@ th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-s
 .setting span { font-weight: 600; }
 .setting small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
-/* AI tutor */
-.ai-card {
+/* Settings */
+.settings-card {
   display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line);
   border-radius: 16px; padding: 16px; margin-bottom: 12px;
 }
-.ai-card h2 { font-size: 1.1rem; margin-bottom: 4px; }
-.ai-card .text-input { margin-top: 12px; }
-.ai-card .btn.wide { margin-top: 12px; }
+.settings-card h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.settings-card .text-input { margin-top: 12px; }
+.settings-card .btn.wide { margin-top: 12px; }
 .text-input.small { font-size: 1rem; padding: 12px 14px; }
-.scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.scenes .option { font-size: 0.95rem; padding: 12px; min-height: 0; }
-.scenes .option:disabled, .examples .option:disabled { opacity: 0.5; }
-.emoji { margin-right: 2px; }
 .steps { margin: 10px 0; padding-left: 20px; line-height: 1.5; }
-.steps a, .ai-card a { color: var(--green); font-weight: 600; }
+.steps a, .settings-card a { color: var(--green); font-weight: 600; }
 .field { display: block; margin-top: 14px; font-weight: 600; font-size: 0.9rem; }
 .field .text-input { margin-top: 6px; }
 .advanced { margin-top: 12px; }
@@ -223,35 +219,4 @@ th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-s
 .error { color: var(--red); background: var(--red-soft); border-radius: 12px; padding: 10px 14px; margin-top: 12px; overflow-wrap: anywhere; }
 .success { color: var(--green); background: var(--green-soft); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
 .link.danger { color: var(--red); display: block; margin-top: 8px; }
-.note + .ai-card, .with-tabs .note { margin-bottom: 12px; }
-
-.page.chat { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; }
-.page.chat h1 { margin: 4px 0; font-size: 1.5rem; }
-.messages { flex: 1; display: grid; gap: 12px; align-content: start; padding: 16px 0 20px; }
-.msg.tutor { display: flex; gap: 10px; align-items: flex-start; margin-right: 24px; }
-.msg.me { justify-self: end; max-width: 85%; display: grid; gap: 6px; justify-items: end; }
-.msg.me > p { background: var(--green); color: #fff; border-radius: 16px 16px 4px 16px; padding: 10px 14px; overflow-wrap: anywhere; }
-.msg.answer { margin-right: 0; }
-.msg.answer p { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 12px 14px; white-space: pre-wrap; line-height: 1.5; }
-.verdict { border-radius: 12px; padding: 8px 12px; font-size: 0.92rem; text-align: left; }
-.verdict.good { color: var(--green); background: var(--green-soft); }
-.verdict.bad { background: var(--red-soft); }
-.verdict.bad strong { color: var(--red); }
-.verdict.bad p { margin-top: 4px; }
-.sound.mini { width: 30px; height: 30px; font-size: 0.85rem; vertical-align: middle; }
-.typing { color: var(--muted); font-size: 1.6rem; letter-spacing: 0.2em; animation: pulse 1s infinite alternate; }
-@keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
-.hint-box { display: grid; gap: 2px; background: var(--green-soft); border-radius: 12px; padding: 8px 14px; justify-self: start; }
-.hint-box .link { padding: 0; }
-.scene-done { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 12px 0; }
-.examples { display: grid; gap: 8px; }
-.examples .option { font-size: 0.98rem; }
-.composer {
-  position: sticky; bottom: 0; margin: 0 -16px; padding: 10px 16px calc(env(safe-area-inset-bottom) + 12px);
-  background: var(--bg); border-top: 1px solid var(--line);
-}
-.composer .accents { margin: 0 0 8px; }
-.composer-row { display: flex; gap: 8px; }
-.composer-row .text-input { flex: 1; min-width: 0; font-size: 1.05rem; padding: 12px 14px; }
-.composer-row .btn { padding: 0 18px; }
-.page.chat > .link { align-self: flex-start; }
+.confirm { display: grid; gap: 8px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
